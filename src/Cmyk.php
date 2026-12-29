@@ -118,6 +118,16 @@ class Cmyk implements Color
         return $this->toRgb()->toRgba($alpha ?? 1.0);
     }
 
+    public function toOklab(): Oklab
+    {
+        return $this->toRgb()->toOklab();
+    }
+
+    public function toOklch(): Oklch
+    {
+        return $this->toRgb()->toOklch();
+    }
+
     public function toXyz(): Xyz
     {
         return $this->toRgba()->toXyz();

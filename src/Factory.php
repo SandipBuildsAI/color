@@ -33,6 +33,8 @@ final class Factory
             Hsb::class,
             Hsl::class,
             Hsla::class,
+            Oklab::class,
+            Oklch::class,
             Rgb::class,
             Rgba::class,
             Xyz::class,

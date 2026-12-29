@@ -100,6 +100,16 @@ class Rgba implements Color
         return new self($this->red, $this->green, $this->blue, $alpha ?? $this->alpha);
     }
 
+    public function toOklab(): Oklab
+    {
+        return $this->toRgb()->toOklab();
+    }
+
+    public function toOklch(): Oklch
+    {
+        return $this->toRgb()->toOklch();
+    }
+
     public function toXyz(): Xyz
     {
         return $this->toRgb()->toXyz();

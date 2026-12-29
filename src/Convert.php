@@ -276,4 +276,93 @@ final class Convert
             (int) round(max(0, min(255, $b * 255))),
         ];
     }
+
+    /**
+     * Matrices of CSS Color 4 (https://www.w3.org/TR/css-color-4/#color-conversion-code),
+     * multiplied to go from linear sRGB to LMS in one step.
+     *
+     * @return array{float, float, float}
+     */
+    public static function rgbValueToOklab(int $red, int $green, int $blue): array
+    {
+        $red = self::rgbChannelToLinear($red);
+        $green = self::rgbChannelToLinear($green);
+        $blue = self::rgbChannelToLinear($blue);
+
+        $l = pow($red * 0.4122214695 + $green * 0.5363325373 + $blue * 0.0514459933, 1 / 3);
+        $m = pow($red * 0.2119034958 + $green * 0.6806995506 + $blue * 0.1073969535, 1 / 3);
+        $s = pow($red * 0.0883024592 + $green * 0.2817188391 + $blue * 0.6299787017, 1 / 3);
+
+        return [
+            round($l * 0.2104542683 + $m * 0.7936177747 + $s * -0.0040720430, 8),
+            round($l * 1.9779985324 + $m * -2.4285922420 + $s * 0.4505937096, 8),
+            round($l * 0.0259040425 + $m * 0.7827717125 + $s * -0.8086757549, 8),
+        ];
+    }
+
+    /** @return array{int, int, int} */
+    public static function oklabValueToRgb(float $lightness, float $a, float $b): array
+    {
+        $l = pow($lightness + $a * 0.3963377774 + $b * 0.2158037573, 3);
+        $m = pow($lightness + $a * -0.1055613458 + $b * -0.0638541728, 3);
+        $s = pow($lightness + $a * -0.0894841775 + $b * -1.2914855480, 3);
+
+        return [
+            self::linearToRgbChannel($l * 4.0767416361 + $m * -3.3077115393 + $s * 0.2309699032),
+            self::linearToRgbChannel($l * -1.2684379733 + $m * 2.6097573493 + $s * -0.3413193760),
+            self::linearToRgbChannel($l * -0.0041960761 + $m * -0.7034186179 + $s * 1.7076146941),
+        ];
+    }
+
+    /** @return array{float, float, float} */
+    public static function oklabValueToOklch(float $lightness, float $a, float $b): array
+    {
+        $chroma = hypot($a, $b);
+
+        // CSS Color 4 treats a chroma up to 0.000004 as a grey, which has no hue.
+        if ($chroma <= 0.000004) {
+            return [$lightness, 0.0, 0.0];
+        }
+
+        $hue = rad2deg(atan2($b, $a));
+
+        return [$lightness, $chroma, $hue < 0 ? $hue + 360 : $hue];
+    }
+
+    /** @return array{float, float, float} */
+    public static function oklchValueToOklab(float $lightness, float $chroma, float $hue): array
+    {
+        $hue = deg2rad($hue);
+
+        return [$lightness, $chroma * cos($hue), $chroma * sin($hue)];
+    }
+
+    /**
+     * Reads a number, a percentage of `$reference` or the keyword `none` (0) of a CSS color string.
+     */
+    public static function cssValueToFloat(string $value, float $reference): float
+    {
+        return str_ends_with($value, '%')
+            ? (float) $value * $reference / 100
+            : (float) $value;
+    }
+
+    public static function floatToCssNumber(float $value, int $decimals): string
+    {
+        return rtrim(rtrim(number_format($value, $decimals, '.', ''), '0'), '.');
+    }
+
+    private static function rgbChannelToLinear(int $value): float
+    {
+        $value /= 255;
+
+        return $value > 0.04045 ? pow(($value + 0.055) / 1.055, 2.4) : $value / 12.92;
+    }
+
+    private static function linearToRgbChannel(float $value): int
+    {
+        $value = $value > 0.0031308 ? 1.055 * pow($value, 1 / 2.4) - 0.055 : 12.92 * $value;
+
+        return (int) round(max(0, min(255, $value * 255)));
+    }
 }

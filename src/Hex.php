@@ -138,6 +138,16 @@ class Hex implements Color
         return $this->toRgb()->toRgba($alpha ?? Convert::hexAlphaToFloat($this->alpha));
     }
 
+    public function toOklab(): Oklab
+    {
+        return $this->toRgb()->toOklab();
+    }
+
+    public function toOklch(): Oklch
+    {
+        return $this->toRgb()->toOklch();
+    }
+
     public function toXyz(): Xyz
     {
         return $this->toRgb()->toXyz();

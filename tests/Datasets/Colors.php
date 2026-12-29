@@ -1,6 +1,7 @@
 <?php
 
 use Spatie\Color\Hex;
+use Spatie\Color\Rgb;
 
 dataset('colors', [
     [
@@ -107,4 +108,21 @@ dataset('hsl_string_and_rgb_values', function () {
     yield 'hsl(-1, 50%, 50%)' => ['hsl(-1, 50%, 50%)', 191, 64, 66];
     yield 'hsl(359, 50%, 50%)' => ['hsl(359, 50%, 50%)', 191, 64, 66];
     yield 'hsl(221, 11.52%, 32.35%)' => ['hsl(221, 11.52%, 32.35%)', 73, 79, 92];
+});
+
+dataset('blue_in_every_format', function () {
+    $rgb = new Rgb(55, 155, 255);
+
+    yield 'argb' => [$rgb->toArgb(0.5)];
+    yield 'CIELab' => [$rgb->toCIELab()];
+    yield 'cmyk' => [$rgb->toCmyk()];
+    yield 'hex' => [$rgb->toHex()];
+    yield 'hsb' => [$rgb->toHsb()];
+    yield 'hsl' => [$rgb->toHsl()];
+    yield 'hsla' => [$rgb->toHsla(0.5)];
+    yield 'oklab' => [$rgb->toOklab()];
+    yield 'oklch' => [$rgb->toOklch()];
+    yield 'rgb' => [$rgb];
+    yield 'rgba' => [$rgb->toRgba(0.5)];
+    yield 'xyz' => [$rgb->toXyz()];
 });

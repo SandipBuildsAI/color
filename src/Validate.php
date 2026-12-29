@@ -6,6 +6,8 @@ use Spatie\Color\Exceptions\InvalidColorValue;
 
 final class Validate
 {
+    private const CSS_NUMBER = '[+-]?(?:\d{1,9}(?:\.\d+)?|\.\d+)(?:e-\d+)?';
+
     public static function CIELabValue(float $value, string $name): void
     {
         if ($name === 'l' && ($value < 0 || $value > 100)) {
@@ -68,6 +70,39 @@ final class Validate
     {
         if ($value < 0 || $value > 100) {
             throw InvalidColorValue::hslValueNotInRange($value, $name);
+        }
+    }
+
+    public static function oklabLightness(float $value): void
+    {
+        if ($value < 0 || $value > 1) {
+            throw InvalidColorValue::oklabLightnessNotInRange($value);
+        }
+    }
+
+    public static function oklchValue(float $value, string $name): void
+    {
+        if ($value < 0 || ($name === 'lightness' && $value > 1)) {
+            throw InvalidColorValue::oklchValueNotInRange($value, $name);
+        }
+    }
+
+    public static function oklabColorString(string $string): void
+    {
+        $value = '(?:' . self::CSS_NUMBER . '%?|none)';
+
+        if (! preg_match("/^\s*oklab\(\s*{$value}\s+{$value}\s+{$value}\s*\)\s*$/i", $string)) {
+            throw InvalidColorValue::malformedOklabColorString($string);
+        }
+    }
+
+    public static function oklchColorString(string $string): void
+    {
+        $value = '(?:' . self::CSS_NUMBER . '%?|none)';
+        $hue = '(?:' . self::CSS_NUMBER . '(?:deg)?|none)';
+
+        if (! preg_match("/^\s*oklch\(\s*{$value}\s+{$value}\s+{$hue}\s*\)\s*$/i", $string)) {
+            throw InvalidColorValue::malformedOklchColorString($string);
         }
     }
 

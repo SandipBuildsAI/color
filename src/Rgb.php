@@ -108,6 +108,22 @@ class Rgb implements Color
         return new Rgba($this->red, $this->green, $this->blue, $alpha ?? 1.0);
     }
 
+    public function toOklab(): Oklab
+    {
+        [$lightness, $a, $b] = Convert::rgbValueToOklab(
+            $this->red,
+            $this->green,
+            $this->blue
+        );
+
+        return new Oklab($lightness, $a, $b);
+    }
+
+    public function toOklch(): Oklch
+    {
+        return $this->toOklab()->toOklch();
+    }
+
     public function toXyz(): Xyz
     {
         [$x, $y, $z] = Convert::rgbValueToXyz(

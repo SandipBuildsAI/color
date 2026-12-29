@@ -4,7 +4,7 @@
 ![Tests](https://github.com/spatie/color/workflows/Tests/badge.svg)
 [![Total Downloads](https://img.shields.io/packagist/dt/spatie/color.svg?style=flat-square)](https://packagist.org/packages/spatie/color)
 
-A little library to handle color conversions and comparisons. Currently, supports CSS names, rgb, rgba, argb, hex, hsl, hsla, CIELab, and xyz color formats as well as CIE76, CIE94, and CIEDE2000 color comparison algorithms.
+A little library to handle color conversions and comparisons. Currently, supports CSS names, rgb, rgba, argb, hex, hsl, hsla, CIELab, OkLab, OKLCH, and xyz color formats as well as CIE76, CIE94, and CIEDE2000 color comparison algorithms.
 
 ```php
 $named = Named::fromString('peru'); // case-insensitive
@@ -48,6 +48,14 @@ echo $xyz; // xyz(31.3469,31.4749,99.0308)
 
 $argb = $rgb->toArgb(0.5); // `Spatie\Color\Argb`
 echo $argb; // argb(0.50,55,155,255)
+
+$oklab = $rgb->toOklab(); // `Spatie\Color\Oklab`
+echo $oklab; // oklab(68.08% -0.0535 -0.16495)
+
+$oklch = $rgb->toOklch(); // `Spatie\Color\Oklch`
+echo $oklch; // oklch(68.08% 0.17341 252.029)
+
+echo Oklch::fromString('oklch(63.7% 0.237 25.331)')->toHex(); // #fb2c36, red-500 of Tailwind CSS v4
 
 $hex2 = Hex::fromString('#2d78c8');
 
@@ -96,7 +104,7 @@ composer require spatie/color
 
 The `Color` package contains a separate class per color format, which each implement a `Color` interface.
 
-There are eleven classes which implement the `Color` interface:
+There are thirteen classes which implement the `Color` interface:
 
 - `Argb`
 - `CIELab`
@@ -106,6 +114,8 @@ There are eleven classes which implement the `Color` interface:
 - `Hsl`
 - `Hsla`
 - `Named`
+- `Oklab`
+- `Oklch`
 - `Rgb`
 - `Rgba`
 - `Xyz`
@@ -122,11 +132,15 @@ Hex::fromString('#000000');
 Rgba::fromString('rgba(255, 255, 255, 1)');
 Argb::fromString('argb(1, 255, 255, 255)');
 Hsla::fromString('hsla(360, 100%, 100%, 1)');
+Oklab::fromString('oklab(63.7% 0.214 0.101)');
+Oklch::fromString('oklch(63.7% 0.237 25.331)');
 ```
 
 Throws an `InvalidColorValue` exception if the string can't be parsed.
 
 > `Rgb`, `Rgba`, `Hsl` and `Hsla` strings are allowed to have spaces. `rgb(0,0,0)` is just as valid as `rgb(0, 0, 0)`.
+
+> `Oklab` and `Oklch` strings follow the CSS notation: the values are separated by spaces, numbers and percentages are both allowed (`100%` is `1` for the lightness and `0.4` for `a`, `b` and the chroma), and `none` is read as `0`. The hue is a number of degrees, with or without `deg`. As in CSS, a lightness outside 0% to 100% and a negative chroma are clamped. An alpha value, as in `oklch(63.7% 0.237 25.331 / 50%)`, is not supported and throws an `InvalidColorValue` exception.
 
 #### `red(): int|string`
 
@@ -233,6 +247,35 @@ Rgb::fromString('rgb(0, 0, 255)')->toArgb(.5);
 // `Argb` instance; 'argb(0.50,0,0,255)'
 ```
 
+#### `toOklab(): Oklab`
+
+Convert a color to an `Oklab` color.
+
+```php
+Rgb::fromString('rgb(0, 0, 255)')->toOklab();
+// `Oklab` instance; 'oklab(45.2% -0.03246 -0.31153)'
+```
+
+When coming from a color format that supports opacity, the opacity will simply be omitted.
+
+#### `toOklch(): Oklch`
+
+Convert a color to an `Oklch` color. Tailwind CSS v4 uses this format for its default colors.
+
+```php
+Rgb::fromString('rgb(0, 0, 255)')->toOklch();
+// `Oklch` instance; 'oklch(45.2% 0.31321 264.052)'
+```
+
+When coming from a color format that supports opacity, the opacity will simply be omitted.
+
+OkLab and OKLCH can describe colors that don't exist in sRGB. Converting such a color to any format other than `Oklab` and `Oklch` clips its red, green and blue channels to between 0 and 255, so the result can look different:
+
+```php
+Oklch::fromString('oklch(70% 0.4 150)')->toRgb();
+// `Rgb` instance; 'rgb(0, 214, 0)'
+```
+
 #### `toRgb(): Rgb`
 
 Convert a color to an `Rgb` color.
@@ -275,6 +318,7 @@ Cast the color to a string.
 (string) Hex::fromString('#0000ff'); // '#0000ff'
 (string) Hsl::fromString('hsl(240, 100%, 50%)'); // 'hsl(240, 100%, 50%)'
 (string) Hsla::fromString('hsla(240, 100%, 50%, 1.0)'); // 'hsla(240, 100%, 50%, 1.0)'
+(string) Oklch::fromString('oklch(0.637 0.237 25.331)'); // 'oklch(63.7% 0.237 25.331)'
 ```
 
 ### `Factory::fromString(): Color`
@@ -286,6 +330,7 @@ Factory::fromString('rgb(0, 0, 255)'); // `Rgb` instance
 Factory::fromString('blue'); // `Named` instance
 Factory::fromString('#0000ff'); // `Hex` instance
 Factory::fromString('hsl(240, 100%, 50%)'); // `Hsl` instance
+Factory::fromString('oklch(63.7% 0.237 25.331)'); // `Oklch` instance
 Factory::fromString('Hello world!'); // `InvalidColorValue` exception
 ```
 

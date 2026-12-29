@@ -53,6 +53,18 @@ class InvalidColorValue extends Exception
         return new self("Hsl value `{$name}` must be a number between 0 and 100");
     }
 
+    public static function oklabLightnessNotInRange(float $value): self
+    {
+        return new self("OkLab value `lightness` must be a number between 0 and 1, `{$value}` provided.");
+    }
+
+    public static function oklchValueNotInRange(float $value, string $name): self
+    {
+        $range = $name === 'chroma' ? 'a number of at least 0' : 'a number between 0 and 1';
+
+        return new self("OKLCH value `{$name}` must be {$range}, `{$value}` provided.");
+    }
+
     public static function malformedCmykColorString(string $string): self
     {
         return new self("Cmyk color string `{$string}` is malformed. A cmyk color contains cyan, magenta, yellow and key (black) values, wrapped in `cmyk()`, e.g. `cmyk(100%,100%,100%,100%)`.");
@@ -71,6 +83,16 @@ class InvalidColorValue extends Exception
     public static function malformedHslaColorString(string $string): self
     {
         return new self("Hsla color string `{$string}` is malformed. An hsla color contains hue, saturation, lightness and alpha values, wrapped in `hsla()`, e.g. `hsla(300,10%,50%,0.25)`.");
+    }
+
+    public static function malformedOklabColorString(string $string): self
+    {
+        return new self("OkLab color string `{$string}` is malformed. An oklab color contains lightness, a and b values separated by spaces and no alpha value, wrapped in `oklab()`, e.g. `oklab(63.7% 0.214 0.101)`.");
+    }
+
+    public static function malformedOklchColorString(string $string): self
+    {
+        return new self("OKLCH color string `{$string}` is malformed. An oklch color contains lightness, chroma and hue values separated by spaces and no alpha value, wrapped in `oklch()`, e.g. `oklch(63.7% 0.237 25.331)`.");
     }
 
     public static function malformedRgbColorString(string $string): self

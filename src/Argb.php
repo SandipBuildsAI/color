@@ -100,6 +100,16 @@ class Argb implements Color
         return new self($alpha ?? $this->alpha, $this->red, $this->green, $this->blue);
     }
 
+    public function toOklab(): Oklab
+    {
+        return $this->toRgb()->toOklab();
+    }
+
+    public function toOklch(): Oklch
+    {
+        return $this->toRgb()->toOklch();
+    }
+
     public function toXyz(): Xyz
     {
         return $this->toRgb()->toXyz();

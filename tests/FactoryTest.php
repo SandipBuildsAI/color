@@ -7,6 +7,8 @@ use Spatie\Color\Hex;
 use Spatie\Color\Hsl;
 use Spatie\Color\Hsla;
 use Spatie\Color\Named;
+use Spatie\Color\Oklab;
+use Spatie\Color\Oklch;
 use Spatie\Color\Rgb;
 use Spatie\Color\Rgba;
 use Spatie\Color\Xyz;
@@ -33,6 +35,18 @@ it('can create a hsla color from a string', function () {
     $hsla = Factory::fromString('hsla(127, 45%, 71%, 0.33)');
 
     expect($hsla)->toBeInstanceOf(Hsla::class);
+});
+
+it('can create an oklab color from a string', function () {
+    $oklab = Factory::fromString('oklab(63.7% 0.214 0.101)');
+
+    expect($oklab)->toBeInstanceOf(Oklab::class);
+});
+
+it('can create an oklch color from a string', function () {
+    $oklch = Factory::fromString('oklch(63.7% 0.237 25.331)');
+
+    expect($oklch)->toBeInstanceOf(Oklch::class);
 });
 
 it('can create a rgb color from a string', function () {

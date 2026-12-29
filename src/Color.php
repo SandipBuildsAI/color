@@ -28,6 +28,10 @@ interface Color
 
     public function toArgb(?float $alpha = null): Argb;
 
+    public function toOklab(): Oklab;
+
+    public function toOklch(): Oklch;
+
     public function toXyz(): Xyz;
 
     public function toCmyk(): Cmyk;
