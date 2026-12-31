@@ -45,6 +45,8 @@ it('can be created from a string', function (string $string, float $lightness, f
     'spaces' => ['  oklch(  63.7%  0.237  25.331  )  ', 0.637, 0.237, 25.331],
     'missing hue' => ['oklch(98.5% 0 none)', 0.985, 0.0, 0.0],
     'scientific notation' => ['oklch(50% 1.5e-2 20)', 0.5, 0.015, 20.0],
+    'positive exponent' => ['oklch(5e1% 0.1 2e1deg)', 0.5, 0.1, 20.0],
+    'positive exponent with a plus sign' => ['oklch(5e+1% 0.1 2E+1)', 0.5, 0.1, 20.0],
     'negative hue' => ['oklch(63.7% 0.237 -334.669)', 0.637, 0.237, -334.669],
     'hue of 360 degrees' => ['oklch(63.7% 0.237 360)', 0.637, 0.237, 360.0],
     'lightness too high' => ['oklch(120% 0.1 20)', 1.0, 0.1, 20.0],
@@ -67,6 +69,9 @@ it('cant be created from malformed string', function (string $string) {
     'space before the percent sign' => ['oklch(63.7 % 0.237 25.331)'],
     'dot without decimals' => ['oklch(63.% 0.237 25.331)'],
     'too many digits' => ['oklch(63.7% 0.237 1000000000)'],
+    'exponent without digits' => ['oklch(5e% 0.237 25.331)'],
+    'exponent sign without digits' => ['oklch(5e+% 0.237 25.331)'],
+    'infinite value' => ['oklch(63.7% 1e999 25.331)'],
     'words' => ['oklch(red green blue)'],
     'other color space' => ['oklab(63.7% 0.237 25.331)'],
 ])->throws(InvalidColorValue::class);

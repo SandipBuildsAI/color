@@ -40,6 +40,7 @@ it('can be created from a string', function (string $string, float $lightness, f
     'spaces' => ['  oklab(  63.7%  0.214  0.101  )  ', 0.637, 0.214, 0.101],
     'missing values' => ['oklab(63.7% none none)', 0.637, 0.0, 0.0],
     'scientific notation' => ['oklab(50% 1.5e-2 -3e-8)', 0.5, 0.015, -0.00000003],
+    'positive exponent' => ['oklab(5e1% 1e1% -5e+1%)', 0.5, 0.04, -0.2],
     'lightness too high' => ['oklab(120% 0.1 0.1)', 1.0, 0.1, 0.1],
     'lightness too low' => ['oklab(-20% 0.1 0.1)', 0.0, 0.1, 0.1],
 ]);
@@ -58,6 +59,8 @@ it('cant be created from malformed string', function (string $string) {
     'degrees' => ['oklab(63.7% 0.214 25deg)'],
     'words' => ['oklab(red green blue)'],
     'other color space' => ['oklch(63.7% 0.214 0.101)'],
+    'exponent without digits' => ['oklab(5e% 0.214 0.101)'],
+    'infinite value' => ['oklab(63.7% 1e999 0.101)'],
 ])->throws(InvalidColorValue::class);
 
 it('can be casted to a string', function (Oklab $oklab, string $string) {

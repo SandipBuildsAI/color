@@ -6,7 +6,7 @@ use Spatie\Color\Exceptions\InvalidColorValue;
 
 final class Validate
 {
-    private const CSS_NUMBER = '[+-]?(?:\d{1,9}(?:\.\d+)?|\.\d+)(?:e-\d+)?';
+    private const CSS_NUMBER = '[+-]?(?:\d{1,9}(?:\.\d+)?|\.\d+)(?:e(?:-\d+|\+?\d{1,2}))?';
 
     public static function CIELabValue(float $value, string $name): void
     {
