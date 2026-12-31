@@ -41,6 +41,7 @@ it('can be created from a string', function (string $string, float $lightness, f
     'missing values' => ['oklab(63.7% none none)', 0.637, 0.0, 0.0],
     'scientific notation' => ['oklab(50% 1.5e-2 -3e-8)', 0.5, 0.015, -0.00000003],
     'positive exponent' => ['oklab(5e1% 1e1% -5e+1%)', 0.5, 0.04, -0.2],
+    'positive exponent with leading zeros' => ['oklab(5e+001% 1e001% 0)', 0.5, 0.04, 0.0],
     'lightness too high' => ['oklab(120% 0.1 0.1)', 1.0, 0.1, 0.1],
     'lightness too low' => ['oklab(-20% 0.1 0.1)', 0.0, 0.1, 0.1],
 ]);
